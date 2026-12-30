@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>@AH2003</title>
+    <script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef3f6;
+        --surface: #ffffff;
+        --surface-2: #f2f7f9;
+        --ink: #0b1f3a;
+        --muted: #5b7186;
+        --line: #dce6ec;
+        --teal: #00876f;
+        --teal-bright: #00c2a8;
+        --navy: #0b1f3a;
+        --navy-2: #12315c;
+        --gold: #b9821e;
+        --gold-soft: #fbf3df;
+        --today-bg: #0b1f3a;
+        --today-ink: #ffffff;
+        --shadow: 0 10px 30px rgba(11, 31, 58, 0.08);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #071423;
+          --surface: #0e2338;
+          --surface-2: #122b44;
+          --ink: #eef4f8;
+          --muted: #9db4c6;
+          --line: #1e3a55;
+          --teal: #2fd8bd;
+          --gold: #e3b959;
+          --gold-soft: #2a2410;
+          --today-bg: #00c2a8;
+          --today-ink: #04231c;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-font-smoothing: antialiased;
+      }
+      button, select, input { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      .app { max-width: 1120px; margin: 0 auto; padding: 20px 16px 32px; }
+      .layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
+      @media (min-width: 900px) {
+        .app { padding: 28px 24px 40px; }
+        .layout { grid-template-columns: 370px 1fr; align-items: start; }
+        .col-side, .col-main { display: grid; gap: 16px; }
+      }
+      .col-side, .col-main { display: grid; gap: 16px; align-content: start; }
+
+      /* ---------- Today panel ---------- */
+      .today {
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        padding: 26px 24px 24px;
+        color: #fff;
+        background:
+          radial-gradient(420px 260px at 88% -10%, rgba(0, 194, 168, 0.35), transparent 65%),
+          radial-gradient(300px 220px at -10% 110%, rgba(0, 194, 168, 0.18), transparent 60%),
+          linear-gradient(150deg, var(--navy-2), var(--navy) 62%);
+        box-shadow: var(--shadow);
+      }
+      .today .crescent {
+        position: absolute;
+        inset-inline-end: 14px;
+        top: 12px;
+        width: 92px;
+        height: 92px;
+        opacity: 0.9;
+        pointer-events: none;
+      }
+      .today .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 0 0 14px;
+        font-size: 14px;
+        color: #9fc3dd;
+        font-weight: 500;
+      }
+      .today .brand .handle {
+        direction: ltr;
+        unicode-bidi: embed;
+        font-size: 17px;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: 0.01em;
+      }
+      .today .weekday {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--teal-bright);
+        margin: 0 0 6px;
+      }
+      .today .hijri-big {
+        font-family: "Amiri", serif;
+        font-size: clamp(34px, 8.5vw, 44px);
+        line-height: 1.25;
+        font-weight: 700;
+        margin: 0;
+      }
+      .today .greg {
+        font-size: 18px;
+        font-weight: 500;
+        color: #cfe0ee;
+        margin: 8px 0 0;
+      }
+      .today .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        font-size: 13.5px;
+        font-weight: 500;
+        color: #e8f2f9;
+      }
+      .chip strong { color: var(--teal-bright); font-weight: 700; }
+      .chip.gold strong { color: #f2c96b; }
+
+      /* ---------- Cards ---------- */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+      .card h2 {
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0 0 14px;
+      }
+
+      /* ---------- Calendar ---------- */
+      .cal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .cal-title { text-align: center; min-width: 0; }
+      .cal-title .greg-month { font-size: 21px; font-weight: 700; line-height: 1.3; }
+      .cal-title .hijri-span { font-size: 14px; color: var(--teal); font-weight: 600; }
+      .nav-btn {
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+        display: grid;
+        place-items: center;
+        color: var(--ink);
+      }
+      .nav-btn:hover { border-color: var(--teal); color: var(--teal); }
+      .nav-btn svg { width: 20px; height: 20px; }
+      .cal-actions { display: flex; justify-content: center; margin: 4px 0 10px; }
+      .today-btn {
+        min-height: 38px;
+        padding: 6px 18px;
+        border-radius: 999px;
+        border: 1px solid var(--teal);
+        background: transparent;
+        color: var(--teal);
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .today-btn:hover { background: var(--teal); color: #fff; }
+      .weekdays, .grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+      }
+      .weekdays div {
+        text-align: center;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--muted);
+        padding: 6px 0;
+      }
+      .weekdays div.friday { color: var(--teal); }
+      .day {
+        position: relative;
+        border: 1px solid transparent;
+        background: transparent;
+        border-radius: 14px;
+        min-height: 58px;
+        padding: 6px 2px 5px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0;
+        line-height: 1.15;
+      }
+      @media (min-width: 900px) { .day { min-height: 68px; } }
+      .day:hover { background: var(--surface-2); }
+      .day .g { font-size: 17px; font-weight: 600; }
+      .day .h { font-size: 11.5px; color: var(--teal); font-weight: 500; }
+      .day .hm {
+        font-size: 10px;
+        color: var(--muted);
+        font-weight: 600;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .day.other { opacity: 0.38; }
+      .day.friday .g { color: var(--teal); }
+      .day .dot {
+        width: 6px; height: 6px; border-radius: 50%;
+        background: var(--gold);
+        margin-top: 3px;
+      }
+      .day.today-cell { background: var(--today-bg); color: var(--today-ink); }
+      .day.today-cell .h, .day.today-cell .hm { color: var(--today-ink); opacity: 0.85; }
+      .day.today-cell.friday .g { color: var(--today-ink); }
+      .day.selected { border-color: var(--teal); background: var(--surface-2); }
+      .day.today-cell.selected { border-color: var(--teal-bright); background: var(--today-bg); }
+
+      .day-detail {
+        margin-top: 14px;
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+      }
+      .day-detail .dd-hijri { font-family: "Amiri", serif; font-size: 22px; font-weight: 700; }
+      .day-detail .dd-greg { color: var(--muted); font-size: 15px; font-weight: 500; }
+      .event-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: var(--gold-soft);
+        color: var(--gold);
+        font-size: 13.5px;
+        font-weight: 700;
+      }
+      .event-pill::before {
+        content: "";
+        width: 7px; height: 7px; border-radius: 50%;
+        background: var(--gold);
+      }
+
+      /* ---------- Occasions ---------- */
+      .occ-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+      .occ {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 6px;
+        border-radius: 14px;
+      }
+      .occ + .occ { border-top: 1px solid var(--line); }
+      .occ .badge {
+        flex: 0 0 auto;
+        width: 52px;
+        text-align: center;
+        border-radius: 14px;
+        background: var(--gold-soft);
+        color: var(--gold);
+        padding: 6px 2px;
+        line-height: 1.2;
+      }
+      .occ .badge .bd { font-size: 19px; font-weight: 700; display: block; }
+      .occ .badge .bm { font-size: 11px; font-weight: 600; display: block; }
+      .occ .occ-main { flex: 1; min-width: 0; }
+      .occ .occ-name { font-weight: 700; font-size: 15.5px; }
+      .occ .occ-date { color: var(--muted); font-size: 13.5px; }
+      .occ .occ-in { flex: 0 0 auto; text-align: end; font-size: 13px; color: var(--muted); }
+      .occ .occ-in strong { display: block; font-size: 17px; color: var(--teal); }
+
+      /* ---------- Converter ---------- */
+      .conv-row { display: grid; gap: 8px; padding: 14px 0; }
+      .conv-row + .conv-row { border-top: 1px solid var(--line); }
+      .conv-row:first-of-type { padding-top: 0; }
+      .conv-row:last-of-type { padding-bottom: 0; }
+      .conv-label { font-size: 14px; font-weight: 600; color: var(--muted); }
+      .conv-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+      .conv-controls select,
+      .conv-controls input {
+        min-height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface-2);
+        padding: 8px 12px;
+        font-size: 15px;
+      }
+      .conv-controls input[type="date"] { flex: 1; min-width: 180px; }
+      .conv-controls select { flex: 1; min-width: 104px; }
+      .conv-controls input[type="number"] { width: 104px; }
+      .conv-result { font-size: 17px; font-weight: 700; }
+      .conv-result .sub { display: block; font-size: 13.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+      .conv-result.error { color: var(--gold); font-size: 15px; }
+
+      footer {
+        margin-top: 20px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.9;
+      }
+      footer .sig { font-weight: 700; color: var(--teal); direction: ltr; unicode-bidi: embed; }
+      a.x-link { color: inherit; text-decoration: none; }
+      a.x-link:hover, a.x-link:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+      footer a.sig.x-link { color: var(--teal); }
+
+      /* ---------- Widget ---------- */
+      .widget { display: none; }
+      html[data-hatch-view="widget"] .app { display: none; }
+      html[data-hatch-view="widget"] .widget {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        height: 100dvh;
+        padding: 16px 24px 24px;
+        color: var(--ink);
+      }
+      .widget .w-tag {
+        font-size: 11px; line-height: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--teal);
+      }
+      .widget .w-hijri {
+        font-family: "Amiri", serif;
+        font-size: 30px; line-height: 36px;
+        font-weight: 700;
+        margin: 0;
+      }
+      .widget .w-greg { font-size: 14px; line-height: 20px; color: var(--muted); margin: 0; font-weight: 500; }
+      .widget .w-next { font-size: 13px; line-height: 18px; margin: 6px 0 0; display: none; }
+      .widget .w-next strong { color: var(--gold); }
+      .widget .w-grid { display: none; margin-top: 12px; }
+      .widget .w-grid .wg-head, .widget .w-grid .wg-days {
+        display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center;
+      }
+      .widget .w-grid .wg-head div { font-size: 11px; color: var(--muted); font-weight: 600; padding: 2px 0; }
+      .widget .w-grid .wg-days div {
+        font-size: 12.5px; line-height: 22px; border-radius: 8px; font-weight: 500;
+      }
+      .widget .w-grid .wg-days div.other { opacity: 0.35; }
+      .widget .w-grid .wg-days div.today-cell { background: var(--today-bg); color: var(--today-ink); font-weight: 700; }
+      .widget .w-year { display: block; font-size: 21px; line-height: 26px; color: var(--muted); }
+      html[data-hatch-size="medium"] .widget .w-year,
+      html[data-hatch-size="large"] .widget .w-year { display: inline; font-size: inherit; line-height: inherit; color: inherit; }
+      html[data-hatch-size="medium"] .widget .w-next,
+      html[data-hatch-size="large"] .widget .w-next { display: block; }
+      html[data-hatch-size="large"] .widget { justify-content: flex-start; }
+      html[data-hatch-size="large"] .widget .w-hijri { font-size: 38px; line-height: 44px; }
+      html[data-hatch-size="large"] .widget .w-grid { display: block; }
+      html[data-hatch-size="watch"] .widget,
+      html[data-hatch-size="watch_round"] .widget { text-align: center; align-items: center; padding: 16px; }
+      html[data-hatch-size="watch"] .widget .w-hijri,
+      html[data-hatch-size="watch_round"] .widget .w-hijri { font-size: 24px; line-height: 30px; }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <div class="layout">
+        <div class="col-side">
+          <section class="today" aria-label="تاريخ اليوم">
+            <svg class="crescent" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+              <path d="M68 8a42 42 0 1 0 24 66A34 34 0 0 1 68 8Z" fill="#f2c96b" opacity="0.95"/>
+              <path d="M78 14l2.2 5.6L86 22l-5.8 2.4L78 30l-2.2-5.6L70 22l5.8-2.4L78 14Z" fill="#00c2a8"/>
+            </svg>
+            <p class="brand"><a class="handle x-link" href="https://x.com/AH2003" target="_blank" rel="noopener noreferrer">@AH2003</a><span>التقويم الميلادي والهجري</span></p>
+            <p class="weekday" id="todayWeekday"></p>
+            <h1 class="hijri-big" id="todayHijri"></h1>
+            <p class="greg" id="todayGreg"></p>
+            <div class="chips" id="todayChips"></div>
+          </section>
+
+          <section class="card" aria-label="المناسبات القادمة">
+            <h2>المناسبات القادمة</h2>
+            <ul class="occ-list" id="occList"></ul>
+          </section>
+        </div>
+
+        <div class="col-main">
+          <section class="card" aria-label="التقويم الشهري">
+            <div class="cal-head">
+              <button class="nav-btn" id="prevMonth" aria-label="الشهر السابق">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+              </button>
+              <div class="cal-title">
+                <div class="greg-month" id="calTitle"></div>
+                <div class="hijri-span" id="calHijriSpan"></div>
+              </div>
+              <button class="nav-btn" id="nextMonth" aria-label="الشهر التالي">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+              </button>
+            </div>
+            <div class="cal-actions">
+              <button class="today-btn" id="goToday">النهاردة</button>
+            </div>
+            <div class="weekdays" id="weekdays"></div>
+            <div class="grid" id="grid"></div>
+            <div class="day-detail" id="dayDetail"></div>
+          </section>
+
+          <section class="card" aria-label="محول التواريخ">
+            <h2>حوّل تاريخ</h2>
+            <div class="conv-row">
+              <label class="conv-label" for="convGreg">من ميلادي لهجري</label>
+              <div class="conv-controls">
+                <input type="date" id="convGreg" />
+              </div>
+              <div class="conv-result" id="convGregResult"></div>
+            </div>
+            <div class="conv-row">
+              <span class="conv-label">من هجري لميلادي</span>
+              <div class="conv-controls">
+                <select id="convHDay" aria-label="اليوم الهجري"></select>
+                <select id="convHMonth" aria-label="الشهر الهجري"></select>
+                <input type="number" id="convHYear" aria-label="السنة الهجرية" min="1" max="2000" inputmode="numeric" />
+              </div>
+              <div class="conv-result" id="convHijriResult"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <footer>
+        التواريخ الهجرية بتقويم أم القرى، وممكن تختلف بيوم حسب رؤية الهلال.<br />
+        <a class="sig x-link" href="https://x.com/AH2003" target="_blank" rel="noopener noreferrer">@AH2003</a>
+      </footer>
+    </main>
+
+    <section class="widget" aria-label="التقويم الهجري">
+      <div class="w-tag" dir="ltr" style="text-align: right">@AH2003</div>
+      <p class="w-hijri" id="wHijri"></p>
+      <p class="w-greg" id="wGreg"></p>
+      <p class="w-next" id="wNext"></p>
+      <div class="w-grid" id="wGrid"></div>
+    </section>
+
+    <script>
+      var HIJRI_MONTHS = ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+      var GREG_MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+      var WEEKDAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+      var WEEK_SHORT = ["سبت","أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة"]; // week starts Saturday
+      var EVENTS = {
+        "1-1": "رأس السنة الهجرية",
+        "1-10": "يوم عاشوراء",
+        "3-12": "المولد النبوي",
+        "7-27": "الإسراء والمعراج",
+        "8-15": "ليلة النصف من شعبان",
+        "9-1": "بداية رمضان",
+        "9-27": "ليلة 27 رمضان",
+        "10-1": "عيد الفطر",
+        "12-9": "يوم عرفة",
+        "12-10": "عيد الأضحى"
+      };
+
+      var hijriFmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+        day: "numeric", month: "numeric", year: "numeric"
+      });
+
+      function hijriOf(date) {
+        var parts = hijriFmt.formatToParts(date);
+        var h = {};
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i].type === "day") h.day = parseInt(parts[i].value, 10);
+          if (parts[i].type === "month") h.month = parseInt(parts[i].value, 10);
+          if (parts[i].type === "year") h.year = parseInt(parts[i].value, 10);
+        }
+        return h;
+      }
+      function hijriText(h) {
+        return h.day + " " + HIJRI_MONTHS[h.month - 1] + " " + h.year + "\u00A0هـ";
+      }
+      function gregText(date) {
+        return date.getDate() + " " + GREG_MONTHS[date.getMonth()] + " " + date.getFullYear();
+      }
+      function eventOf(h) { return EVENTS[h.month + "-" + h.day] || null; }
+      function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+      function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+      function sameDay(a, b) {
+        return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+      }
+      function daysWord(n) {
+        if (n === 0) return "النهاردة";
+        if (n === 1) return "بكرة";
+        if (n === 2) return "بعد يومين";
+        if (n <= 10) return "بعد " + n + " أيام";
+        return "بعد " + n + " يوم";
+      }
+
+      var today = startOfDay(new Date());
+      var todayH = hijriOf(today);
+
+      /* ---------- Today panel ---------- */
+      document.getElementById("todayWeekday").textContent = WEEKDAYS[today.getDay()];
+      document.getElementById("todayHijri").textContent = hijriText(todayH);
+      document.getElementById("todayGreg").textContent = gregText(today) + " م";
+
+      function nextEvent(from, filter) {
+        for (var i = 0; i < 420; i++) {
+          var d = addDays(from, i);
+          var h = hijriOf(d);
+          var name = eventOf(h);
+          if (name && (!filter || filter(name, h))) return { date: d, hijri: h, name: name, inDays: Math.round((d - today) / 86400000) };
+        }
+        return null;
+      }
+
+      (function renderChips() {
+        var chips = [];
+        var ev = eventOf(todayH);
+        if (ev) chips.push('<span class="chip gold">النهاردة <strong>' + ev + "</strong></span>");
+        if (todayH.month === 9) {
+          chips.push('<span class="chip">اليوم <strong>' + todayH.day + "</strong> من رمضان</span>");
+        } else {
+          var ramadan = nextEvent(today, function (name) { return name === "بداية رمضان"; });
+          if (ramadan) {
+            chips.push('<span class="chip">باقي <strong>' + ramadan.inDays + " يوم</strong> على رمضان</span>");
+          }
+        }
+        var upcoming = nextEvent(addDays(today, 1));
+        if (upcoming) {
+          chips.push('<span class="chip">' + upcoming.name + " <strong>" + daysWord(upcoming.inDays) + "</strong></span>");
+        }
+        document.getElementById("todayChips").innerHTML = chips.join("");
+      })();
+
+      /* ---------- Upcoming occasions ---------- */
+      (function renderOccasions() {
+        var items = [];
+        for (var i = 0; i < 420 && items.length < 5; i++) {
+          var d = addDays(today, i);
+          var h = hijriOf(d);
+          var name = eventOf(h);
+          if (name) items.push({ date: d, hijri: h, name: name, inDays: i });
+        }
+        document.getElementById("occList").innerHTML = items.map(function (it) {
+          return '<li class="occ">' +
+            '<div class="badge"><span class="bd">' + it.hijri.day + '</span><span class="bm">' + HIJRI_MONTHS[it.hijri.month - 1] + "</span></div>" +
+            '<div class="occ-main"><div class="occ-name">' + it.name + '</div>' +
+            '<div class="occ-date">' + WEEKDAYS[it.date.getDay()] + " · " + gregText(it.date) + "</div></div>" +
+            '<div class="occ-in"><strong>' + (it.inDays === 0 ? "اليوم" : it.inDays) + "</strong>" +
+            (it.inDays === 0 ? "" : (it.inDays === 1 ? "يوم واحد" : it.inDays === 2 ? "يومين" : "يوم")) + "</div></li>";
+        }).join("");
+        return items;
+      })();
+
+      /* ---------- Month calendar ---------- */
+      var viewYear = today.getFullYear();
+      var viewMonth = today.getMonth();
+      var selected = today;
+
+      document.getElementById("weekdays").innerHTML = WEEK_SHORT.map(function (w, i) {
+        return '<div class="' + (i === 6 ? "friday" : "") + '">' + w + "</div>";
+      }).join("");
+
+      function renderDetail() {
+        var h = hijriOf(selected);
+        var ev = eventOf(h);
+        var rel = Math.round((startOfDay(selected) - today) / 86400000);
+        var relText = rel === 0 ? "النهاردة" : rel > 0 ? daysWord(rel) : (rel === -1 ? "إمبارح" : "من " + Math.abs(rel) + " يوم");
+        document.getElementById("dayDetail").innerHTML =
+          '<span class="dd-hijri">' + hijriText(h) + "</span>" +
+          '<span class="dd-greg">' + WEEKDAYS[selected.getDay()] + " · " + gregText(selected) + " م · " + relText + "</span>" +
+          (ev ? '<span class="event-pill">' + ev + "</span>" : "");
+      }
+
+      function renderCalendar() {
+        var first = new Date(viewYear, viewMonth, 1);
+        var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        var last = new Date(viewYear, viewMonth, daysInMonth);
+        // Saturday-first offset: Sat=0 ... Fri=6
+        var offset = (first.getDay() + 1) % 7;
+        var cells = Math.ceil((offset + daysInMonth) / 7) * 7;
+
+        document.getElementById("calTitle").textContent = GREG_MONTHS[viewMonth] + " " + viewYear;
+        var hFirst = hijriOf(first), hLast = hijriOf(last);
+        var span;
+        if (hFirst.month === hLast.month && hFirst.year === hLast.year) {
+          span = HIJRI_MONTHS[hFirst.month - 1] + " " + hFirst.year + " هـ";
+        } else if (hFirst.year === hLast.year) {
+          span = HIJRI_MONTHS[hFirst.month - 1] + " – " + HIJRI_MONTHS[hLast.month - 1] + " " + hFirst.year + " هـ";
+        } else {
+          span = HIJRI_MONTHS[hFirst.month - 1] + " " + hFirst.year + " – " + HIJRI_MONTHS[hLast.month - 1] + " " + hLast.year + " هـ";
+        }
+        document.getElementById("calHijriSpan").textContent = span;
+
+        var html = "";
+        for (var i = 0; i < cells; i++) {
+          var date = addDays(first, i - offset);
+          var h = hijriOf(date);
+          var inMonth = date.getMonth() === viewMonth;
+          var classes = ["day"];
+          if (!inMonth) classes.push("other");
+          if (date.getDay() === 5) classes.push("friday");
+          if (sameDay(date, today)) classes.push("today-cell");
+          if (sameDay(date, selected)) classes.push("selected");
+          var ev = eventOf(h);
+          html += '<button type="button" class="' + classes.join(" ") + '" data-date="' +
+            date.getFullYear() + "-" + date.getMonth() + "-" + date.getDate() + '"' +
+            ' aria-label="' + WEEKDAYS[date.getDay()] + " " + gregText(date) + "، " + hijriText(h) + (ev ? "، " + ev : "") + '">' +
+            '<span class="g">' + date.getDate() + "</span>" +
+            '<span class="h">' + h.day + "</span>" +
+            (h.day === 1 ? '<span class="hm">' + HIJRI_MONTHS[h.month - 1] + "</span>" : "") +
+            (ev ? '<span class="dot"></span>' : "") +
+            "</button>";
+        }
+        document.getElementById("grid").innerHTML = html;
+        renderDetail();
+      }
+
+      document.getElementById("grid").addEventListener("click", function (e) {
+        var btn = e.target.closest(".day");
+        if (!btn) return;
+        var p = btn.getAttribute("data-date").split("-");
+        selected = new Date(+p[0], +p[1], +p[2]);
+        if (selected.getMonth() !== viewMonth || selected.getFullYear() !== viewYear) {
+          viewYear = selected.getFullYear();
+          viewMonth = selected.getMonth();
+        }
+        renderCalendar();
+      });
+      document.getElementById("prevMonth").addEventListener("click", function () {
+        viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        renderCalendar();
+      });
+      document.getElementById("nextMonth").addEventListener("click", function () {
+        viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        renderCalendar();
+      });
+      document.getElementById("goToday").addEventListener("click", function () {
+        viewYear = today.getFullYear();
+        viewMonth = today.getMonth();
+        selected = today;
+        renderCalendar();
+      });
+      renderCalendar();
+
+      /* ---------- Converter ---------- */
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      var convGreg = document.getElementById("convGreg");
+      convGreg.value = today.getFullYear() + "-" + pad(today.getMonth() + 1) + "-" + pad(today.getDate());
+      function convertGreg() {
+        var out = document.getElementById("convGregResult");
+        if (!convGreg.value) { out.textContent = ""; return; }
+        var p = convGreg.value.split("-");
+        var d = new Date(+p[0], +p[1] - 1, +p[2]);
+        var h = hijriOf(d);
+        var ev = eventOf(h);
+        out.className = "conv-result";
+        out.innerHTML = hijriText(h) +
+          '<span class="sub">' + WEEKDAYS[d.getDay()] + (ev ? " · " + ev : "") + "</span>";
+      }
+      convGreg.addEventListener("change", convertGreg);
+      convGreg.addEventListener("input", convertGreg);
+      convertGreg();
+
+      var hDay = document.getElementById("convHDay");
+      var hMonth = document.getElementById("convHMonth");
+      var hYear = document.getElementById("convHYear");
+      var dayOpts = "";
+      for (var dd = 1; dd <= 30; dd++) dayOpts += '<option value="' + dd + '">' + dd + "</option>";
+      hDay.innerHTML = dayOpts;
+      hMonth.innerHTML = HIJRI_MONTHS.map(function (m, i) {
+        return '<option value="' + (i + 1) + '">' + m + "</option>";
+      }).join("");
+      hDay.value = String(todayH.day);
+      hMonth.value = String(todayH.month);
+      hYear.value = todayH.year;
+
+      function hijriToGreg(day, month, year) {
+        var epoch = Date.UTC(622, 6, 19);
+        var approxDays = (year - 1) * 354.36667 + (month - 1) * 29.53059 + (day - 1);
+        var approx = new Date(epoch + approxDays * 86400000);
+        var base = new Date(approx.getUTCFullYear(), approx.getUTCMonth(), approx.getUTCDate());
+        for (var i = -70; i <= 70; i++) {
+          var d = addDays(base, i);
+          var h = hijriOf(d);
+          if (h.day === day && h.month === month && h.year === year) return d;
+        }
+        return null;
+      }
+      function convertHijri() {
+        var out = document.getElementById("convHijriResult");
+        var day = parseInt(hDay.value, 10);
+        var month = parseInt(hMonth.value, 10);
+        var year = parseInt(hYear.value, 10);
+        if (!year || year < 1) { out.textContent = ""; return; }
+        var d = hijriToGreg(day, month, year);
+        if (!d) {
+          out.className = "conv-result error";
+          out.textContent = HIJRI_MONTHS[month - 1] + " " + year + " هـ شهره 29 يوم، مفيهوش يوم " + day + ".";
+          return;
+        }
+        var ev = eventOf({ day: day, month: month });
+        out.className = "conv-result";
+        out.innerHTML = gregText(d) + " م" +
+          '<span class="sub">' + WEEKDAYS[d.getDay()] + (ev ? " · " + ev : "") + "</span>";
+      }
+      hDay.addEventListener("change", convertHijri);
+      hMonth.addEventListener("change", convertHijri);
+      hYear.addEventListener("input", convertHijri);
+      hYear.addEventListener("change", convertHijri);
+      convertHijri();
+
+      /* ---------- Widget ---------- */
+      document.getElementById("wHijri").innerHTML =
+        todayH.day + " " + HIJRI_MONTHS[todayH.month - 1] +
+        ' <span class="w-year">' + todayH.year + "\u00A0هـ</span>";
+      document.getElementById("wGreg").textContent =
+        WEEKDAYS[today.getDay()] + " · " + today.getDate() + "\u00A0" +
+        GREG_MONTHS[today.getMonth()] + "\u00A0" + today.getFullYear();
+      var wEv = eventOf(todayH);
+      var wNext = nextEvent(addDays(today, 1));
+      document.getElementById("wNext").innerHTML = wEv
+        ? "النهاردة <strong>" + wEv + "</strong>"
+        : (wNext ? wNext.name + " <strong>" + daysWord(wNext.inDays) + "</strong>" : "");
+      (function renderWidgetGrid() {
+        var first = new Date(today.getFullYear(), today.getMonth(), 1);
+        var daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+        var offset = (first.getDay() + 1) % 7;
+        var cells = Math.ceil((offset + daysInMonth) / 7) * 7;
+        var head = WEEK_SHORT.map(function (w) { return "<div>" + w.charAt(0) + "</div>"; }).join("");
+        var days = "";
+        for (var i = 0; i < cells; i++) {
+          var date = addDays(first, i - offset);
+          var cls = [];
+          if (date.getMonth() !== today.getMonth()) cls.push("other");
+          if (sameDay(date, today)) cls.push("today-cell");
+          days += '<div class="' + cls.join(" ") + '">' + date.getDate() + "</div>";
+        }
+        document.getElementById("wGrid").innerHTML =
+          '<div class="wg-head">' + head + '</div><div class="wg-days">' + days + "</div>";
+      })();
+    </script>
+  </body>
+</html>
