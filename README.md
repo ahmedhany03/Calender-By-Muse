@@ -1,14 +1,15 @@
 # Calender By Muse
 
-تقويم ميلادي وهجري من [@AH2003](https://x.com/AH2003)
+A Gregorian and Hijri calendar by [@AH2003](https://x.com/AH2003).
 
-- تاريخ النهاردة بالميلادي والهجري
-- العدّ التنازلي لرمضان والمناسبة الجاية
-- تقويم شهري: كل يوم فيه الرقم الميلادي وتحته الهجري
-- قائمة المناسبات القادمة
-- محوّل تواريخ في الاتجاهين
+## Features
+- Today's date in both the Gregorian and Hijri calendars
+- Countdown to Ramadan and the next Islamic occasion
+- Monthly calendar: every day shows its Gregorian date with the Hijri date below it
+- Upcoming Islamic occasions
+- Two-way date converter (Gregorian ⇄ Hijri)
 
-التواريخ الهجرية بتقويم أم القرى، وممكن تختلف بيوم حسب رؤية الهلال.
+Hijri dates follow the Umm al-Qura calendar and may differ by one day depending on the moon sighting.
 
-## التشغيل
-افتح `index.html` في المتصفح، أو فعّل GitHub Pages من إعدادات الريبو (Settings → Pages → Deploy from a branch → main).
+## Run it
+Open `index.html` in your browser, or enable GitHub Pages in the repository settings (Settings → Pages → Deploy from a branch → `main`).
